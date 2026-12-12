@@ -2689,12 +2689,7 @@ function setWAOnlineMembers(names) {
 
 
 function waPresence(contact) {
-  const typingContacts = window.waTypingContacts || new Set();
   const activeContacts = window.waActiveContacts || new Set();
-
-  if (typingContacts.has(contact)) {
-    return "sedang mengetik...";
-  }
 
   if (activeContacts.has(contact)) {
     return "online";

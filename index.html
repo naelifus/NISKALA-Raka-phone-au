@@ -2482,6 +2482,70 @@ function waSaveChats() {
   localStorage.setItem("raka-wa-chats", JSON.stringify(waChats));
 }
 
+    let waLastSeen = JSON.parse(
+  localStorage.getItem("raka-wa-last-seen") || "{}"
+);
+
+function waSaveLastSeen() {
+  localStorage.setItem(
+    "raka-wa-last-seen",
+    JSON.stringify(waLastSeen)
+  );
+}
+
+function waSetLastSeen(contact, time = Date.now()) {
+  waLastSeen[contact] = time;
+  waSaveLastSeen();
+}
+
+function waFormatLastSeen(timestamp) {
+  if (!timestamp) return "terakhir dilihat";
+
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const lastDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+
+  if (lastDate.getTime() === today.getTime()) {
+    return `terakhir dilihat hari ini pukul ${waTime(timestamp)}`;
+  }
+
+  if (lastDate.getTime() === yesterday.getTime()) {
+    return "terakhir dilihat kemarin";
+  }
+
+  const days = Math.floor(
+    (today.getTime() - lastDate.getTime()) / 86400000
+  );
+
+  return `terakhir dilihat ${days} hari yang lalu`;
+}
+
+    Object.keys(waChats).forEach(contact => {
+  if (!waLastSeen[contact]) {
+    const messages = waChats[contact] || [];
+
+    const latestIncoming = [...messages]
+      .reverse()
+      .find(message => message.from !== "Raka");
+
+    waLastSeen[contact] = latestIncoming
+      ? latestIncoming.time
+      : Date.now();
+  }
+});
+
+waSaveLastSeen();
+    
+
 function waTime(value) {
   return new Date(value).toLocaleTimeString("id-ID", {
     hour: "2-digit",
